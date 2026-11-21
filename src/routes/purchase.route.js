@@ -1,6 +1,6 @@
 import {Router} from "express";
 
-import {createPurchaseController, getAllPurchasesController, getPurchaseByIdController, updatePurchaseController, deletePurchaseController} from "../controllers/sale.controller.js";
+import {createPurchaseController, getAllPurchasesController, getPurchaseByIdController, updatePurchaseController, deletePurchaseController} from "../controllers/purchase.controller.js";
 
 const purchaseRoute = Router();
 

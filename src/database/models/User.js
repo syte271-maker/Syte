@@ -6,11 +6,6 @@ const UserSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    username: {
-        type: String,
-        required: true,
-        unique: true
-    },
     email: {
         type: String,
         required: true,
@@ -27,11 +22,10 @@ const UserSchema = new mongoose.Schema({
         enum: ["user", "admin"],
         default: "user"
     }
-}, { timestamps: true })
+}, { timestamps: true, collection: "User" })
 
-UserSchema.pre("save", async function (next) {
+UserSchema.pre("save", async function () {
     this.password = await bcrypt.hash(this.password, 10)
-    next()
 })
 
 const User = mongoose.model("User", UserSchema)
