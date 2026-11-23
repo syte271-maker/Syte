@@ -4,13 +4,9 @@ import bcrypt from "bcrypt"
 const UserSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true
-    },
-    email: {
-        type: String,
         required: true,
         unique: true,
-        lowcase: true
+        lowercase: true
     },
     password: {
         type: String,
@@ -19,8 +15,8 @@ const UserSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ["user", "admin"],
-        default: "user"
+        enum: ["employee", "admin"],
+        default: "employee"
     }
 }, { timestamps: true, collection: "User" })
 

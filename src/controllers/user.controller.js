@@ -1,16 +1,15 @@
-import { createUserService, findAllUserService, findUserByIdService } from "../services/user.service.js";
+import { createUserService, findAllUserService, findUserByIdService, updateUserService, deleteUserService } from "../services/user.service.js";
 
 const createUserController = async (req, res) => {
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
 
     try {
-
-        const user = await createUserService(name, email, password);
+        const user = await createUserService(name, password);
 
         return res.status(201).send(user);
 
     } catch (err) {
-        return res.status(500).send({ message: "Error creating user", error: err.message });
+        return res.status(500).send({ message: "Erro ao criar usuário", error: err.message });
     }
 };
 
@@ -23,34 +22,48 @@ const findAllUserController = async (req, res) => {
         const users = await findAllUserService();
         return res.status(200).send(users);
     } catch (err) {
-        return res.status(500).send({ message: "Error finding users", error: err.message });
+        return res.status(500).send({ message: "Erro ao buscar usuários", error: err.message });
     }
 };
 
 const findByIdUserController = async (req, res) => {
     const { id } = req.params;
-    if (!id) {
-        return res.status(400).send({ message: "Missing user ID" });
-    }
 
     try {
         const user = await findUserByIdService(id);
-        if (!user) {
-            return res.status(404).send({ message: "User not found" });
-        }
         return res.status(200).send(user);
 
     } catch (err) {
-        return res.status(500).send({ message: "Error finding user by ID", error: err.message });
+        return res.status(500).send({ message: "Erro ao buscar usuário pelo ID", error: err.message });
     }
 };
 
 const updateUserController = async (req, res) => {
-    // Controller logic for updating a user
+    const { id } = req.params;
+    const { name, password } = req.body;
+
+    try {
+        const user = await updateUserService(id, name, password);
+
+        return res.status(200).send(user);
+
+    } catch (err) {
+        return res.status(500).send({ message: "Erro ao atualizar usuário", error: err.message });
+    }
 };
 
 const deleteUserController = async (req, res) => {
-    // Controller logic for deleting a user
+    const { id } = req.params;
+    //const {name, password} = req.body;
+    //Futuramente adicionar verificação de nome e senha para deletar usuário
+
+    try {
+        const user = await deleteUserService(id);
+
+        return res.status(200).send(user);
+    } catch (err) {
+        return res.status(500).send({ message: "Erro ao deletar usuário", error: err.message });
+    }
 };
 
 export {

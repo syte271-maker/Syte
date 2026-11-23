@@ -1,27 +1,30 @@
-import { createUserRepositories, findUserEmailReposiories, findAllUsersRepositories, findUserByIdRepositories } from "../repositories/user.repositories.js";
+import { createUserRepositories, findUserNameRepositories, findAllUsersRepositories, findUserByIdRepositories, updateUserRepositories, deleteUserRepositories } from "../repositories/user.repositories.js";
 
-const createUserService = async (name, email, password) => {
+const createUserService = async (name, password) => {
 
-    if (!name || !email || !password) {
-        throw new Error("Missing required fields");
+    if (!name || !password) {
+        throw new Error("Campos obrigatórios ausentes");
     }
 
-    const foundUser = await findUserEmailReposiories(email);
+    if(password.length < 6) {
+        throw new Error("Senha deve conter pelo menos 6 caracteres");
+    }
+
+    const foundUser = await findUserNameRepositories(name);
     if (foundUser) {
-        throw new Error("User already exists");
+        throw new Error("Usuário já existe");
     }
 
-    const user = await createUserRepositories(name, email, password);
+    const user = await createUserRepositories(name, password);
     if (!user) {
-        throw new Error("Error creating user");
+        throw new Error("Erro ao criar usuário");
     }
 
     return ({
-        message: "User created successfully",
+        message: "Usuário criado com sucesso",
         user: {
             id: user._id,
-            name,
-            email
+            name
         }
     });
 };
@@ -29,27 +32,90 @@ const createUserService = async (name, email, password) => {
 const findAllUserService = async () => {
     const users = await findAllUsersRepositories();
     if (!users) {
-        throw new Error("Error finding users");
+        throw new Error("Erro ao buscar usuários");
     }
 
     return users;
 }
 
 const findUserByIdService = async (id) => {
+    if (!id) {
+        throw new Error("ID é um campo obrigatório");
+    }
 
     const user = await findUserByIdRepositories(id);
     if (!user) {
-        throw new Error("User not found");
+        throw new Error("Usuário não encontrado");
     }
 
     return {
-        message: "User found successfully",
+        message: "Usuário encontrado com sucesso",
         user
     };
+}
+
+const updateUserService = async (id, name, password) => {
+    if (!id) {
+        throw new Error("ID é um campo obrigatório");
+    }
+    if (!name && !password) {
+        throw new Error("Faltando campos para atualizar");
+    }
+
+    if(password && password.length < 6) {
+        throw new Error("Senha deve conter pelo menos 6 caracteres");
+    }
+
+    if(password) password = await bcrypt.hash(password, 10);
+
+    const user = await findUserByIdRepositories(id);
+    if (!user) {
+        throw new Error("Usuário não encontrado");
+    }
+
+    const updatedUser = await updateUserRepositories(id, name, password);
+    if (!updatedUser) {
+        throw new Error("Erro ao atualizar usuário");
+    }
+
+    return {
+        message: "Usuário atualizado com sucesso",
+        user: {
+            id: updatedUser._id,
+            name
+        }
+    };
+}
+
+
+const deleteUserService = async (id) => {
+
+    if (!id) {
+        throw new Error("Faltando campos obrigatórios para deletar usuário");
+    }
+
+    const user = await findUserByIdRepositories(id);
+    if (!user) {
+        throw new Error("Usuário não encontrado");
+    }
+
+    const deletedUser = await deleteUserRepositories(id);
+    if (!deletedUser) {
+        throw new Error("Erro ao deletar usuário");
+    }
+
+    return {
+        message: "Usuário deletado com sucesso",
+        user: {
+            id: deletedUser._id,
+        }
+    }
 }
 
 export {
     createUserService,
     findAllUserService,
-    findUserByIdService
+    findUserByIdService,
+    updateUserService,
+    deleteUserService
 }

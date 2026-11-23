@@ -1,16 +1,22 @@
 import User from "../database/models/User.js"
 
-const createUserRepositories = (name, email, password) => User.create({ name, email, password })
+const createUserRepositories = (name, password) => User.create({ name, password })
 
-const findUserEmailReposiories = (email) => User.findOne({ email })
+const findUserNameRepositories = (name) => User.findOne({ name })
 
 const findAllUsersRepositories = () => User.find()
 
 const findUserByIdRepositories = (id) => User.findById(id)
 
+const updateUserRepositories = (id, name, password) => User.findByIdAndUpdate(id, { name, password }, { returnDocument: "after" })
+
+const deleteUserRepositories = (id) => User.findByIdAndDelete(id)
+
 export {
     createUserRepositories,
-    findUserEmailReposiories,
+    findUserNameRepositories,
     findAllUsersRepositories,
-    findUserByIdRepositories
+    findUserByIdRepositories,
+    updateUserRepositories,
+    deleteUserRepositories
 }
