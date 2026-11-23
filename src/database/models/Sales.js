@@ -39,8 +39,8 @@ const SalesSchema = new mongoose.Schema({
         type: Number,
         required: true
     }
-}, { timestamps: true });
+}, { timestamps: true, collection: "Sales" });
 
-const Sales = mongoose.model("Sales", SalesSchema);
+const Sale = mongoose.model("Sales", SalesSchema);
 
-export default Sales;
+export default Sale;

@@ -18,12 +18,12 @@ const UserSchema = new mongoose.Schema({
         enum: ["employee", "admin"],
         default: "employee"
     }
-}, { timestamps: true, collection: "User" })
+}, { timestamps: true, collection: "Users" });
 
 UserSchema.pre("save", async function () {
     this.password = await bcrypt.hash(this.password, 10)
-})
+});
 
-const User = mongoose.model("User", UserSchema)
+const User = mongoose.model("Users", UserSchema);
 
-export default User
+export default User;

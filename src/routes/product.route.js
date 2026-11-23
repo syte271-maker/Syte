@@ -1,6 +1,6 @@
-import {Router} from "express";
+import { Router } from "express";
 
-import {createProductController, getAllProductsController, getProductByIdController, updateProductController, deleteProductController} from "../controllers/product.controller.js";
+import { createProductController, getAllProductsController, getProductByIdController, updateProductController, deleteProductController } from "../controllers/product.controller.js";
 
 const productRoute = Router();
 

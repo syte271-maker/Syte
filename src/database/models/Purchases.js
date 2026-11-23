@@ -41,8 +41,8 @@ const PurchasesSchema = new mongoose.Schema({
     installmentsValue: {
         type: Number
     }
-}, { timestamps: true });
+}, { timestamps: true, collection: "Purchases" });
 
-const Purchases = mongoose.model("Purchases", PurchasesSchema);
+const Purchase = mongoose.model("Purchases", PurchasesSchema);
 
-export default Purchases;
+export default Purchase;

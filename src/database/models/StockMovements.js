@@ -15,8 +15,8 @@ const StockMovementsSchema = new mongoose.Schema({
         enum: ["venda", "compra", "perda", "ajuste", "outro"],
         required: true
     }
-}, { timestamps: true });
+}, { timestamps: true, collection: "StockMovements" });
 
-const StockMovements = mongoose.model("StockMovements", StockMovementsSchema);
+const StockMovement = mongoose.model("StockMovements", StockMovementsSchema);
 
-export default StockMovements;
+export default StockMovement;

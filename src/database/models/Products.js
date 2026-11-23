@@ -7,7 +7,6 @@ const ProductSchema = new mongoose.Schema({
     },
     description: {
         type: String,
-        required: true
     },
     price: {
         type: Number,
@@ -19,10 +18,10 @@ const ProductSchema = new mongoose.Schema({
     },
     stock: {
         type: Number,
-        required: true
+        default: 0
     }
-}, { timestamps: true });
+}, { timestamps: true, collection: "Products" });
 
-const Products = mongoose.model("Products", ProductSchema);
+const Product = mongoose.model("Products", ProductSchema);
 
-export default Products;
+export default Product;

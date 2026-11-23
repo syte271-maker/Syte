@@ -1,21 +1,62 @@
-const createProductController = (req, res) => {
-  // Controller logic for creating a product
+import { createProductService, getAllProductsService, findProductByIdServices, updateProductService, deleteProductService } from "../services/product.service.js";
+
+const createProductController = async (req, res) => {
+  const { name, price, description, category } = req.body;
+
+  try {
+    const product = await createProductService(name, price, description, category);
+
+    return res.status(201).send(product);
+  } catch (err) {
+    return res.status(500).send({ message: "Erro ao criar produto", error: err.message });
+  }
 };
 
-const getAllProductsController = (req, res) => {
-  // Controller logic for getting all products
+const getAllProductsController = async (req, res) => {
+  try {
+    const products = await getAllProductsService();
+
+    return res.status(200).send(products);
+  } catch (err) {
+    return res.status(500).send({ message: "Erro ao buscar produtos", error: err.message });
+  }
 };
 
-const getProductByIdController = (req, res) => {
-  // Controller logic for getting a product by ID
+const getProductByIdController = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const product = await findProductByIdServices(id);
+
+    return res.status(200).send(product);
+  } catch (err) {
+    return res.status(500).send({ message: "Erro ao buscar produto", error: err.message });
+  }
 };
 
-const updateProductController = (req, res) => {
-  // Controller logic for updating a product
+const updateProductController = async (req, res) => {
+  const { id } = req.params;
+  const { name, price, description, category } = req.body;
+
+  try {
+    const product = await updateProductService(id, name, price, description, category);
+
+    return res.status(200).send(product);
+  } catch (err) {
+    return res.status(500).send({ message: "Erro ao atualizar produto", error: err.message });
+  }
 };
 
-const deleteProductController = (req, res) => {
-  // Controller logic for deleting a product
+const deleteProductController = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const product = await deleteProductService(id);
+
+    return res.status(200).send(product);
+  } catch (err) {
+    return res.status(500).send({ message: "Erro ao deletar produto", error: err.message });
+  }
 };
 
 export {
