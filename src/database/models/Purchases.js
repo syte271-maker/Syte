@@ -7,6 +7,7 @@ const PurchasesSchema = new mongoose.Schema({
     },
     items: [
         {
+            _id: false,
             productId: {
                 type: mongoose.Schema.Types.ObjectId,
                 ref: "Products",
@@ -21,8 +22,7 @@ const PurchasesSchema = new mongoose.Schema({
                 required: true
             },
             subtotal: {
-                type: Number,
-                required: true
+                type: Number
             }
         }
     ],
@@ -36,10 +36,17 @@ const PurchasesSchema = new mongoose.Schema({
         required: true
     },
     installments: {
-        type: Number
+        type: Number,
+        default: 1
     },
     installmentsValue: {
-        type: Number
+        type: Number,
+        default: 0
+    },
+    status: {
+        type: String,
+        enum: ["valid", "canceled"],
+        default: "valid"
     }
 }, { timestamps: true, collection: "Purchases" });
 
