@@ -1,4 +1,6 @@
+import { getProductsByIdsRepositories, updateStockBulkRepositories } from "../repositories/product.repositories.js";
 import { cancelSaleRepositories, createSaleRepositories, getAllSalesRepositories, getSaleByIdRepositories, updateSaleRepositories } from "../repositories/sale.repositories.js";
+import { createStockMovementRepositories } from "../repositories/stockMovements.repositories.js";
 
 const createSaleService = async (items, installments, paymentMethod, category) => {
     if ((!Array.isArray(items) || items.length === 0) || !paymentMethod || !category) throw new Error("Estão faltando campos obrigatórios")
@@ -22,9 +24,26 @@ const createSaleService = async (items, installments, paymentMethod, category) =
         }
     });
 
+    const quantities = new Map();
+    formattedItems.forEach((item) => {
+        const key = String(item.productId);
+        quantities.set(key, (quantities.get(key) || 0) + item.quantity);
+    });
+
+    const productIds = [...quantities.keys()];
+    const products = await getProductsByIdsRepositories(productIds);
+    if (products.length !== productIds.length) {
+        throw new AppError("Um ou mais produtos informados não existem.", 404);
+    }
+
+    const insufficient = products.find((p) => p.stock < quantities.get(String(p._id)));
+    if (insufficient) {
+        throw new AppError(`Estoque insuficiente para o produto ${insufficient._id}.`, 400);
+    }
+
     const total = Number(formattedItems.reduce((acc, item) => acc + item.subtotal, 0).toFixed(2));
 
-    if (!installments) installments = 1;
+    if (!installments && (!Number.isInteger(installments) || installments > 0)) installments = 1;
     const installmentsValue = Number((total / installments).toFixed(2));
 
     const body = {
@@ -38,6 +57,18 @@ const createSaleService = async (items, installments, paymentMethod, category) =
 
     const sale = await createSaleRepositories(body);
     if (!sale) throw new Error("Algo deu errado ao criar a venda.");
+
+    await updateStockBulkRepositories(
+        [...quantities].map(([productId, quantity]) => ({
+            updateOne: { filter: { _id: productId }, update: { $inc: { stock: -quantity } } },
+        }))
+    );
+
+    await createStockMovementRepositories({
+        items: [...quantities].map(([productId, quantity]) => ({ productId, quantity: -quantity })),
+        reason: "venda",
+        sourceId: sale._id,
+    });
 
     return {
         message: "Venda criada com sucesso",
@@ -70,16 +101,19 @@ const getSaleByIdService = async (id) => {
 }
 
 const updateSaleService = async (id, items, paymentMethod, installments, category) => {
-    if (!id) throw new Error("Insira o Id da venda a atualizar.")
+    if (!id) throw new Error("Insira o Id da venda a atualizar.");
 
-    if (!category && !items && !paymentMethod && !installments) throw new Error("Pelo menos um campo deve ser atualizado.");
+    if (!category && !items && !paymentMethod && !installments) {
+        throw new Error("Pelo menos um campo deve ser atualizado.");
+    }
 
     const sale = await getSaleByIdRepositories(id);
     if (!sale) throw new Error("Venda não encontrada.");
-    if (sale.status === "canceled") throw new Error("Venda cancelada não pode ser editada.")
+    if (sale.status === "canceled") throw new Error("Venda cancelada não pode ser editada.");
 
     const updates = {};
-    let stockOps = {};
+    let stockOps = [];
+    let movementItems = [];
 
     if (category !== undefined) updates.category = category;
 
@@ -89,15 +123,17 @@ const updateSaleService = async (id, items, paymentMethod, installments, categor
         }
 
         const newItems = items.map((item) => {
-            if (!item.productId || item.quantity > 0 || (item.unitPrice == null && item.subtotal == null)) {
+            if (!item.productId || !(item.quantity > 0) || (item.unitPrice == null && item.subtotal == null)) {
                 throw new Error("Cada item precisa de Id, quantidade e preço (unitário ou subtotal).");
             }
-            const unitPrice = item.unitPrice ?? item.subtotal / item.quantity
+            const unitPrice = item.unitPrice ?? item.subtotal / item.quantity;
+            const subtotal = item.subtotal ?? item.quantity * unitPrice;
+
             return {
                 productId: item.productId,
                 quantity: item.quantity,
-                unitPrice,
-                subtotal: item.subtotal ?? item.quantity * unitPrice,
+                unitPrice: Number(unitPrice.toFixed(2)),
+                subtotal: Number(subtotal.toFixed(2)),
             };
         });
 
@@ -113,8 +149,42 @@ const updateSaleService = async (id, items, paymentMethod, installments, categor
         newItems.forEach((i) => merged.set(String(i.productId), i));
         const finalItems = [...merged.values()];
 
+        // Diferença de quantidade por produto (positivo = vendeu mais, negativo = vendeu menos)
+        const oldQty = new Map(sale.items.map((i) => [String(i.productId), i.quantity]));
+        const diffs = finalItems
+            .map((i) => ({
+                productId: String(i.productId),
+                diff: i.quantity - (oldQty.get(String(i.productId)) || 0),
+            }))
+            .filter(({ diff }) => diff !== 0);
+
+        if (diffs.length > 0) {
+            const productIds = diffs.map((d) => d.productId);
+            const products = await getProductsByIdsRepositories(productIds);
+            if (products.length !== productIds.length) {
+                throw new Error("Um ou mais produtos informados não existem.");
+            }
+
+            // Só precisa de estoque quando a venda aumentou
+            const insufficient = products.find((p) => {
+                const { diff } = diffs.find((d) => d.productId === String(p._id));
+                return diff > 0 && p.stock < diff;
+            });
+            if (insufficient) {
+                throw new Error(`Estoque insuficiente para o produto ${insufficient._id}.`);
+            }
+
+            stockOps = diffs.map(({ productId, diff }) => ({
+                updateOne: {
+                    filter: { _id: productId },
+                    update: { $inc: { stock: -diff } },
+                },
+            }));
+            movementItems = diffs.map(({ productId, diff }) => ({ productId, quantity: -diff }));
+        }
+
         updates.items = finalItems;
-        updates.total = finalItems.reduce((acc, i) => acc + i.subtotal, 0);
+        updates.total = Number(finalItems.reduce((acc, i) => acc + i.subtotal, 0).toFixed(2));
     }
 
     if (paymentMethod !== undefined) updates.paymentMethod = paymentMethod;
@@ -134,27 +204,65 @@ const updateSaleService = async (id, items, paymentMethod, installments, categor
     }
 
     const updatedSale = await updateSaleRepositories(id, updates);
+    if (!updatedSale) throw new Error("Algo deu errado ao atualizar a venda.");
+
+    if (stockOps.length > 0) {
+        await updateStockBulkRepositories(stockOps);
+
+        // Movimentação de saída (venda aumentou) e de entrada (venda diminuiu), separadas por motivo
+        const outItems = movementItems.filter((m) => m.quantity < 0);
+        const inItems = movementItems.filter((m) => m.quantity > 0);
+
+        if (outItems.length > 0) {
+            await createStockMovementRepositories({ items: outItems, reason: "venda", sourceId: id });
+        }
+        if (inItems.length > 0) {
+            await createStockMovementRepositories({ items: inItems, reason: "cancelamento_venda", sourceId: id });
+        }
+    }
 
     return {
         message: "Venda atualizada com sucesso",
-        updatedSale
+        updatedSale,
     };
-}
+};
 
 const cancelSaleService = async (id) => {
-    if(!id) throw new Error("Insira o Id da venda a cancelar.")
+    if (!id) throw new Error("Insira o Id da venda a cancelar.");
 
-    const sale = await getSaleByIdRepositories(id)
-    if(!sale) throw new Error("Venda não encontrada")
-    
-    const canceledSale = await cancelSaleRepositories(id)
-    if(!canceledSale) throw new Error("Algo deu errado ao cancelar a venda")
+    const sale = await getSaleByIdRepositories(id);
+    if (!sale) throw new Error("Venda não encontrada.");
+    if (sale.status === "canceled") throw new Error("Esta venda já está cancelada.");
+
+    const canceledSale = await cancelSaleRepositories(id);
+    if (!canceledSale) throw new Error("Algo deu errado ao cancelar a venda.");
+
+    const quantities = new Map();
+    sale.items.forEach((item) => {
+        const key = String(item.productId);
+        quantities.set(key, (quantities.get(key) || 0) + item.quantity);
+    });
+
+    await updateStockBulkRepositories(
+        [...quantities].map(([productId, quantity]) => ({
+            updateOne: {
+                filter: { _id: productId },
+                update: { $inc: { stock: quantity } },
+            },
+        }))
+    );
+
+    await createStockMovementRepositories({
+        items: [...quantities].map(([productId, quantity]) => ({ productId, quantity })),
+        reason: "cancelamento_venda",
+        sourceId: sale._id,
+    });
 
     return {
         message: "Venda cancelada com sucesso.",
-        canceledSale
-    }
-}
+        canceledSale,
+    };
+};
 
 export {
     createSaleService,

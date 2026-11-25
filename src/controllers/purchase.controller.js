@@ -1,10 +1,10 @@
 import { cancelPurchaseService, createPurchaseService, getAllPurchasesService, getPurchaseByIdService, updatePurchaseService } from "../services/purchase.services.js";
 
 const createPurchaseController = async (req, res) => {
-  const { supplier, items, paymentMethod, total, installments, installmentsValue } = req.body;
+  const { supplier, items, paymentMethod, installments } = req.body;
 
   try {
-    const purchase = await createPurchaseService(supplier, items, paymentMethod, total, installments, installmentsValue)
+    const purchase = await createPurchaseService(supplier, items, paymentMethod, installments)
 
     return res.status(201).send({ message: "Compra registrada com sucesso.", purchase });
   } catch (err) {
