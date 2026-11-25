@@ -6,14 +6,20 @@ const getAllProductsRepositories = async () => await Product.find();
 
 const getProductByIdRepositories = async (id) => await Product.findById(id);
 
+const getProductsByIdsRepositories = async (ids) => Product.find({ _id: { $in: ids } });
+
 const updateProductRepositories = async (id, name, price, description, category) => await Product.findByIdAndUpdate(id, { name, price, description, category }, { returnDocument: "after" });
 
 const deleteProductRepositories = async (id) => await Product.findByIdAndDelete(id);
+
+const updateStockBulkRepositories = async (bulkOps) => await Product.bulkWrite(bulkOps);
 
 export {
     createProductRepositories,
     getAllProductsRepositories,
     getProductByIdRepositories,
+    getProductsByIdsRepositories,
     updateProductRepositories,
-    deleteProductRepositories
+    deleteProductRepositories,
+    updateStockBulkRepositories
 }

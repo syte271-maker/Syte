@@ -5,8 +5,10 @@ import {createPurchaseController, getAllPurchasesController, getPurchaseByIdCont
 const purchaseRoute = Router();
 
 purchaseRoute.post("/create", createPurchaseController);
+
 purchaseRoute.get("/", getAllPurchasesController);
 purchaseRoute.get("/:id", getPurchaseByIdController);
+
 purchaseRoute.patch("/update/:id", updatePurchaseController);
 purchaseRoute.patch("/cancel/:id", cancelPurchaseController);
 
