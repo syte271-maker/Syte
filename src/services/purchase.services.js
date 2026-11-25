@@ -73,7 +73,7 @@ const updatePurchaseService = async (id, supplier, items, paymentMethod, install
 
     const purchase = await getPurchaseByIdRepositories(id);
     if (!purchase) throw new Error("Compra não encontrada.");
-    if(pruchase.status === "canceled") throw new Error("Compra cancelada não pode ser editada.")
+    if(purchase.status === "canceled") throw new Error("Compra cancelada não pode ser editada.")
 
     const updates = {};
     let stockOps = {}

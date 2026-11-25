@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 const SalesSchema = new mongoose.Schema({
     items: [
         {
+            _id: false,
             productId: {
                 type: mongoose.Schema.Types.ObjectId,
                 ref: "Products",
@@ -29,15 +30,26 @@ const SalesSchema = new mongoose.Schema({
     paymentMethod: {
         type: String,
         enum: ["credit_card", "debit_card", "cash", "pix"],
+        default: "cash",
         required: true
+    },
+    installments: {
+        type: Number,
+        default: 1
+    },
+    installmentsValue: {
+        type: Number,
+        default: 0
     },
     category: {
         type: String,
-        required: true
+        enum: ["retail", "wholesale"],
+        default: "retail"
     },
-    stock: {
-        type: Number,
-        required: true
+    status: {
+        type: String,
+        enum: ["valid", "canceled"],
+        default: "valid"
     }
 }, { timestamps: true, collection: "Sales" });
 
