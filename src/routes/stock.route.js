@@ -3,10 +3,10 @@ import { lossStockMovementController, getAllStockMovementsController, getByIdSto
 
 const stockRoute = Router()
 
-stockRoute.post("/loss", lossStockMovementController)
-stockRoute.post("/adjustment", adjustmentStockMovementController)
+stockRoute.post("/loss", lossStockMovementController);
+stockRoute.post("/adjustment", adjustmentStockMovementController);
 
-stockRoute.get("/", getAllStockMovementsController)
-stockRoute.get("/:id", getByIdStockMovementController)
+stockRoute.get("/", getAllStockMovementsController);
+stockRoute.get("/:id", getByIdStockMovementController);
 
-export default stockRoute
+export default stockRoute;

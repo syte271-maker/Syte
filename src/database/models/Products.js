@@ -1,19 +1,22 @@
-import mongoose from "mongoose";
+import mongoose, { Mongoose } from "mongoose";
 
 const ProductSchema = new mongoose.Schema({
     name: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
     description: {
         type: String,
+        trim: true
     },
     price: {
         type: Number,
         required: true
     },
     category: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Category",
         required: true
     },
     stock: {

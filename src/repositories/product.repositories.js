@@ -2,9 +2,9 @@ import Product from "../database/models/Products.js";
 
 const createProductRepositories = async (name, price, description, category) => await Product.create({ name, price, description, category });
 
-const getAllProductsRepositories = async () => await Product.find();
+const getAllProductsRepositories = async () => await Product.find().populate("category", "name -_id").sort({ createdAt: -1 });
 
-const getProductByIdRepositories = async (id) => await Product.findById(id);
+const getProductByIdRepositories = async (id) => await Product.findById(id).populate("category", "name");
 
 const getProductsByIdsRepositories = async (ids) => Product.find({ _id: { $in: ids } });
 

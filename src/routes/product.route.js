@@ -5,9 +5,12 @@ import { createProductController, getAllProductsController, getProductByIdContro
 const productRoute = Router();
 
 productRoute.post("/create", createProductController);
+
 productRoute.get("/", getAllProductsController);
 productRoute.get("/:id", getProductByIdController);
+
 productRoute.patch("/update/:id", updateProductController);
+
 productRoute.delete("/delete/:id", deleteProductController);
 
 export default productRoute;

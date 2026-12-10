@@ -6,7 +6,7 @@ const createPurchaseController = async (req, res) => {
   try {
     const purchase = await createPurchaseService(supplier, items, paymentMethod, installments)
 
-    return res.status(201).send({ message: "Compra registrada com sucesso.", purchase });
+    return res.status(201).send(purchase);
   } catch (err) {
     return res.status(500).send({ error: "Ocorreu um erro ao registrar compra.", message: err.message });
   }

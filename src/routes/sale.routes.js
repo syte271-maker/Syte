@@ -5,9 +5,12 @@ import { cancelSaleController, createSaleController, getAllSalesController, getS
 const saleRoute = Router();
 
 saleRoute.post("/create", createSaleController);
+
 saleRoute.get("/", getAllSalesController);
 saleRoute.get("/:id", getSaleByIdController);
-saleRoute.patch("/update/:id", updateSaleController)
-saleRoute.patch("/cancel/:id", cancelSaleController)
+
+saleRoute.patch("/update/:id", updateSaleController);
+
+saleRoute.patch("/cancel/:id", cancelSaleController);
 
 export default saleRoute;

@@ -73,8 +73,6 @@ const getAllPurchasesService = async () => {
     const purchases = await getAllPurchasesRepositories()
     if (!purchases) throw new Error("Algo deu errado ao buscar todas as compras.")
 
-    if (purchases.length === 0) return { message: "Ainda não há nenhuma compra registrada." }
-
     return {
         message: "Compras buscadas com sucesso.",
         purchases

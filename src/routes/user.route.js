@@ -3,11 +3,14 @@ import { createUserController, authUserController, findAllUserController, findBy
 
 const userRoute = Router()
 
-userRoute.post("/create", createUserController)
-userRoute.post("/auth", authUserController)
-userRoute.get("/", findAllUserController)
-userRoute.get("/:id", findByIdUserController)
-userRoute.patch("/update/:id", updateUserController)
-userRoute.delete("/delete/:id", deleteUserController)
+userRoute.post("/create", createUserController);
+userRoute.post("/auth", authUserController);
 
-export default userRoute
+userRoute.get("/", findAllUserController);
+userRoute.get("/:id", findByIdUserController);
+
+userRoute.patch("/update/:id", updateUserController);
+
+userRoute.delete("/delete/:id", deleteUserController);
+
+export default userRoute;
