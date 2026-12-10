@@ -20,13 +20,10 @@ const createUserService = async (name, password) => {
         throw new Error("Erro ao criar usuário");
     }
 
-    return ({
-        message: "Usuário criado com sucesso",
-        user: {
+    return {
             id: user._id,
             name
-        }
-    });
+        };
 };
 
 const findAllUserService = async () => {
@@ -48,10 +45,7 @@ const findUserByIdService = async (id) => {
         throw new Error("Usuário não encontrado");
     }
 
-    return {
-        message: "Usuário encontrado com sucesso",
-        user
-    };
+    return user;
 }
 
 const updateUserService = async (id, name, password) => {
@@ -79,12 +73,9 @@ const updateUserService = async (id, name, password) => {
     }
 
     return {
-        message: "Usuário atualizado com sucesso",
-        user: {
             id: updatedUser._id,
             name
-        }
-    };
+        };
 }
 
 
@@ -104,12 +95,7 @@ const deleteUserService = async (id) => {
         throw new Error("Erro ao deletar usuário");
     }
 
-    return {
-        message: "Usuário deletado com sucesso",
-        user: {
-            id: deletedUser._id,
-        }
-    }
+    return { deletedUser, id: deletedUser._id };
 }
 
 export {

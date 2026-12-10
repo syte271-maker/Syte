@@ -42,10 +42,7 @@ const lossStockMovementService = async (items, note) => {
     }));
     await updateStockBulkRepositories(stockOps);
 
-    return {
-        message: "Perda registrada com sucesso",
-        movement,
-    };
+    return movement;
 }
 
 const adjustmentStockMovementService = async (items, note) => {
@@ -96,34 +93,25 @@ const adjustmentStockMovementService = async (items, note) => {
     }));
     await updateStockBulkRepositories(stockOps);
 
-    return {
-        message: "Ajuste registrado com sucesso",
-        movement,
-    };
+    return movement;
 }
 
 const getAllStockMovementsService = async () => {
-    const movements = await getAllStockMovementsRepositories()
-    if (!movements) throw new Error("Algo deu errado ao buscar todas as movimentações")
-    if (movements === 0) return {message: "Ainda não há nenhuma movimentação feita."}
+    const movements = await getAllStockMovementsRepositories();
+    if (!movements) throw new Error("Algo deu errado ao buscar todas as movimentações");
+    if (movements === 0) return {message: "Ainda não há nenhuma movimentação feita."};
 
-    return {
-        message: "Movimentações buscadas com sucesso!",
-        movements
-    }
+    return movements;
 
 }
 
 const getStockMovementByIdService = async (id) => {
-    if(!id) throw new Error("Envie o ID da movimentação a ser buscada.")
+    if(!id) throw new Error("Envie o ID da movimentação a ser buscada.");
     
-    const movement = await getStockMovementByIdRepositories(id)
-    if(!movement) throw new Error("Movimentação não encontrada.")
+    const movement = await getStockMovementByIdRepositories(id);
+    if(!movement) throw new Error("Movimentação não encontrada.");
 
-    return {
-        message: "Movimentação encontrada com sucesso.",
-        movement
-    }
+    return movement;
 }
 
 export {

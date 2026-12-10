@@ -5,7 +5,7 @@ const createCategoryController = async (req, res) => {
 
   try {
     const newCategory = await createCategoryService(name)
-    return res.status(201).send({ message: "Categoria criada com sucesso.", newCategory })
+    return res.status(201).send(newCategory)
 
   } catch (err) {
     return res.status(500).send({ message: "Erro ao criar categoria.", error: err.message });
@@ -15,7 +15,7 @@ const createCategoryController = async (req, res) => {
 const getAllCategoriesController = async (req, res) => {
   try {
     const categories = await getAllCategoriesService()
-    return res.status(200).send({ message: "Categorias obtidas com sucesso.", categories })
+    return res.status(200).send(categories)
 
   } catch (err) {
     return res.status(500).send({ message: "Erro ao obter categorias.", error: err.message });
@@ -27,7 +27,7 @@ const getProductsByCategoryIdController = async (req, res) => {
 
   try {
     const products = await getProductsByCategoryService(id);
-    return res.status(200).send({ message: products.length > 0 ? "Produtos encontrados com sucesso" : "Nenhum produto encontrado para esta categoria.", products })
+    return res.status(200).send(products)
 
   } catch (err) {
     return res.status(500).send({ message: "Erro ao obter produtos dessa categoria.", error: err.message });
@@ -40,7 +40,7 @@ const updateCategoryController = async (req, res) => {
 
   try {
     const updatedCategory = await updateCategoryService(id, name);
-    return res.status(200).send({ message: "Categoria atualizada com sucesso.", updatedCategory })
+    return res.status(200).send(updatedCategory)
 
   } catch (err) {
     return res.status(500).send({ message: "Erro ao atualizar categoria.", error: err.message });
@@ -51,7 +51,7 @@ const deleteCategoryController = async (req, res) => {
   const { id } = req.params;
   try {
     const deletedCategory = await deleteCategoryService(id);
-    return res.status(200).send({ message: "Categoria deletada com sucesso.", deletedCategory })
+    return res.status(200).send(deletedCategory)
 
   } catch (err) {
     return res.status(500).send({ message: "Erro ao deletar categoria.", error: err.message });

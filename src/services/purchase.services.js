@@ -63,20 +63,14 @@ const createPurchaseService = async (supplier, items, paymentMethod, installment
         sourceId: purchase._id,
     });
 
-    return {
-        message: "Compra criada com sucesso",
-        purchase
-    }
+    return purchase;
 }
 
 const getAllPurchasesService = async () => {
-    const purchases = await getAllPurchasesRepositories()
-    if (!purchases) throw new Error("Algo deu errado ao buscar todas as compras.")
+    const purchases = await getAllPurchasesRepositories();
+    if (!purchases) throw new Error("Algo deu errado ao buscar todas as compras.");
 
-    return {
-        message: "Compras buscadas com sucesso.",
-        purchases
-    }
+    return purchases;
 }
 
 const getPurchaseByIdService = async (id) => {
@@ -85,10 +79,7 @@ const getPurchaseByIdService = async (id) => {
     const purchase = await getPurchaseByIdRepositories(id)
     if (!purchase) throw new Error("Compra não encontrada.")
 
-    return {
-        message: "Compra encontrada com sucesso",
-        purchase
-    }
+    return purchase;
 }
 
 const updatePurchaseService = async (id, supplier, items, paymentMethod, installments) => {
@@ -209,10 +200,7 @@ const updatePurchaseService = async (id, supplier, items, paymentMethod, install
         }
     }
 
-    return {
-        message: "Compra atualizada com sucesso",
-        updatedPurchase,
-    };
+    return updatedPurchase;
 };
 
 const cancelPurchaseService = async (id) => {
@@ -257,10 +245,7 @@ const cancelPurchaseService = async (id) => {
         sourceId: purchase._id,
     });
 
-    return {
-        message: "Compra cancelada com sucesso.",
-        canceledPurchase,
-    };
+    return canceledPurchase;
 };
 
 export {

@@ -10,10 +10,7 @@ const createProductService = async (name, price, description, category) => {
         throw new Error("Erro ao criar produto");
     }
 
-    return {
-        message: "Produto criado com sucesso",
-        product,
-    };
+    return product;
 }
 
 const getAllProductsService = async () => {
@@ -22,10 +19,7 @@ const getAllProductsService = async () => {
         throw new Error("Erro ao buscar produtos");
     }
 
-    return {
-        message: "Produtos buscados com sucesso",
-        products,
-    };
+    return products;
 }
 
 const findProductByIdServices = async (id) => {
@@ -34,10 +28,7 @@ const findProductByIdServices = async (id) => {
         throw new Error("Produto não encontrado");
     }
 
-    return {
-        message: "Produto encontrado com sucesso",
-        product,
-    };
+    return product;
 }
 
 const updateProductService = async (id, name, price, description, category) => {
@@ -59,10 +50,7 @@ const updateProductService = async (id, name, price, description, category) => {
         throw new Error("Erro ao atualizar produto");
     }
 
-    return {
-        message: "Produto atualizado com sucesso",
-        product: updatedProduct,
-    };
+    return updatedProduct;
 }
 
 const deleteProductService = async (id) => {
@@ -80,10 +68,7 @@ const deleteProductService = async (id) => {
         throw new Error("Erro ao deletar produto");
     }
 
-    return {
-        message: "Produto deletado com sucesso",
-        product: deletedProduct,
-    }
+    return deletedProduct;
 }
 
 export {

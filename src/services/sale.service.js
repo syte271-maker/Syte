@@ -70,34 +70,25 @@ const createSaleService = async (items, installments, paymentMethod, category) =
         sourceId: sale._id,
     });
 
-    return {
-        message: "Venda criada com sucesso",
-        sale
-    }
+    return sale;
 }
 
 const getAllSalesService = async () => {
-    const sales = await getAllSalesRepositories()
-    if (!sales) throw new Error("Algo deu errado ao buscar as vendas.")
+    const sales = await getAllSalesRepositories();
+    if (!sales) throw new Error("Algo deu errado ao buscar as vendas.");
 
-    if (sales.length === 0) return { message: "Ainda não tem nenhuma venda registrada." }
+    if (sales.length === 0) return { message: "Ainda não tem nenhuma venda registrada." };
 
-    return {
-        message: "Vendas buscadas com sucesso.",
-        sales
-    }
+    return sales;
 }
 
 const getSaleByIdService = async (id) => {
-    if (!id) throw new Error("Insira o Id para buscar a venda. ")
+    if (!id) throw new Error("Insira o Id para buscar a venda. ");
 
-    const sale = await getSaleByIdRepositories(id)
-    if (!sale) throw new Error("Algo deu errado ao buscar a venda.")
+    const sale = await getSaleByIdRepositories(id);
+    if (!sale) throw new Error("Algo deu errado ao buscar a venda.");
 
-    return {
-        message: "Venda buscada com sucesso.",
-        sale
-    }
+    return sale;
 }
 
 const updateSaleService = async (id, items, paymentMethod, installments, category) => {
@@ -221,10 +212,7 @@ const updateSaleService = async (id, items, paymentMethod, installments, categor
         }
     }
 
-    return {
-        message: "Venda atualizada com sucesso",
-        updatedSale,
-    };
+    return updatedSale;
 };
 
 const cancelSaleService = async (id) => {
@@ -258,10 +246,7 @@ const cancelSaleService = async (id) => {
         sourceId: sale._id,
     });
 
-    return {
-        message: "Venda cancelada com sucesso.",
-        canceledSale,
-    };
+    return canceledSale;
 };
 
 export {
