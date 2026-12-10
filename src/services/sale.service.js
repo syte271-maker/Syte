@@ -77,8 +77,6 @@ const getAllSalesService = async () => {
     const sales = await getAllSalesRepositories();
     if (!sales) throw new Error("Algo deu errado ao buscar as vendas.");
 
-    if (sales.length === 0) return { message: "Ainda não tem nenhuma venda registrada." };
-
     return sales;
 }
 

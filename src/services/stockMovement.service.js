@@ -99,7 +99,6 @@ const adjustmentStockMovementService = async (items, note) => {
 const getAllStockMovementsService = async () => {
     const movements = await getAllStockMovementsRepositories();
     if (!movements) throw new Error("Algo deu errado ao buscar todas as movimentações");
-    if (movements === 0) return {message: "Ainda não há nenhuma movimentação feita."};
 
     return movements;
 
