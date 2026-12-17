@@ -10,7 +10,7 @@ import stockRoute from "./stock.route.js";
 const router = Router();
 
 router.use((req, res, next) => {
-    if(req.path === "/ping") return res.status(200)
+    if(req.path === "/ping") return res.status(200).send("ok")
     next()
 })
 router.use("/users", userRoute);
